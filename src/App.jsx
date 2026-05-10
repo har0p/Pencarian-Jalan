@@ -1,8 +1,8 @@
-import { useEffect, useState, useRef } from 'react'
 import { MapContainer, TileLayer, Marker, Polyline, useMapEvents } from 'react-leaflet'
 import L from 'leaflet'
 import { buildGraph, findNearest, astar, dijkstra } from './dijkstra'
 import 'leaflet/dist/leaflet.css'
+import { useEffect, useState, useRef } from 'react'
 
 delete L.Icon.Default.prototype._getIconUrl
 L.Icon.Default.mergeOptions({
@@ -74,6 +74,49 @@ function AnimatedPolyline({ positions, color }) {
   )
 }
 
+function AlgoPanel({ algoInfo }) {
+  const [open, setOpen] = useState(true)
+  return (
+    <div style={{
+      position: 'fixed', bottom: '80px', right: open ? '20px' : '-220px',
+      zIndex: 9998, transition: 'right 0.3s ease',
+    }}>
+      <button
+        onClick={() => setOpen(o => !o)}
+        style={{
+          position: 'absolute', left: '-36px', top: '10px',
+          background: algoInfo.color, color: 'white',
+          border: 'none', borderRadius: '8px 0 0 8px',
+          width: '36px', height: '36px', cursor: 'pointer',
+          fontSize: '18px', boxShadow: '-2px 2px 8px rgba(0,0,0,0.2)',
+          display: 'flex', alignItems: 'center', justifyContent: 'center'
+        }}
+      >
+        {open ? '›' : '‹'}
+      </button>
+      <div style={{
+        background: 'white', borderRadius: '12px', padding: '14px 16px',
+        boxShadow: '0 4px 20px rgba(0,0,0,0.75)',
+        width: '240px', borderLeft: `4px solid ${algoInfo.color}`
+      }}>
+        <div style={{ fontSize: '13px', fontWeight: 'bold', color: algoInfo.color, marginBottom: '6px' }}>
+          {algoInfo.label}
+        </div>
+        <div style={{ fontSize: '12px', color: '#374151', lineHeight: '1.5', marginBottom: '6px' }}>
+          {algoInfo.desc}
+        </div>
+        <div style={{ fontSize: '11px', color: '#6b7280' }}>
+          Kompleksitas: <code style={{ background: '#f3f4f6', padding: '1px 4px', borderRadius: '4px' }}>{algoInfo.complexity}</code>
+        </div>
+        <div style={{ fontSize: '11px', color: algoInfo.optimal ? '#16a34a' : '#dc2626', marginTop: '4px' }}>
+          {algoInfo.optimal ? '✅ Selalu optimal' : '⚠️ Tidak selalu optimal'}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+
 export default function App() {
   const [nodes, setNodes] = useState([])
   const [graph, setGraph] = useState(null)
@@ -86,6 +129,7 @@ export default function App() {
   const [status, setStatus] = useState('Memuat data...')
   const [algo, setAlgo] = useState('astar')
   const [calcTime, setCalcTime] = useState(null)
+  
 
   useEffect(() => {
     Promise.all([
@@ -247,29 +291,10 @@ export default function App() {
         </div>
       )}
 
-      {/* Panel info algoritma kanan bawah */}
-      {!loading && (
-        <div style={{
-          position: 'fixed', bottom: '60px',
-          zIndex: 9998, background: 'white',
-          borderRadius: '12px', padding: '14px 16px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.75)',
-          maxWidth: '260px', borderLeft: `4px solid ${algoInfo.color}`
-        }}>
-          <div style={{ fontSize: '13px', fontWeight: 'bold', color: algoInfo.color, marginBottom: '6px' }}>
-            {algoInfo.label}
-          </div>
-          <div style={{ fontSize: '12px', color: '#374151', lineHeight: '1.5', marginBottom: '6px' }}>
-            {algoInfo.desc}
-          </div>
-          <div style={{ fontSize: '11px', color: '#6b7280' }}>
-            Kompleksitas: <code style={{ background: '#f3f4f6', padding: '1px 4px', borderRadius: '4px' }}>{algoInfo.complexity}</code>
-          </div>
-          <div style={{ fontSize: '11px', color: algoInfo.optimal ? '#16a34a' : '#dc2626', marginTop: '4px' }}>
-            {algoInfo.optimal ? '✅ Selalu optimal' : '⚠️ Tidak selalu optimal'}
-          </div>
-        </div>
-      )}
+      
+            {/* Panel info algoritma kanan bawah */}
+     {!loading && <AlgoPanel algoInfo={algoInfo} />}
+
 
       {/* Tombol Batalkan */}
       {start && !end && (
